@@ -73,6 +73,16 @@ tbody tr:last-child td{border-bottom:0}
 .bubble div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
 .bubble h4{font:700 1.05rem "Barlow Condensed",sans-serif;margin:0 0 4px}
 .bubble p{margin:0;color:var(--muted)}
+/* School colors */
+.tl{display:inline-flex;align-items:center;gap:10px}
+.badge{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:50%;
+  font:700 .72rem/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;margin:2px}
+.badge-sm{font-size:.62rem;letter-spacing:0}
+.badge-none{background:var(--line)}
+tbody tr td:first-child{box-shadow:inset 5px 0 0 var(--tc,transparent)}
+.slot{border-left:5px solid var(--tc,transparent);align-items:center}
+.game{overflow:hidden}
+.ffpair{display:flex;flex-direction:column;gap:4px}
 .about p{max-width:70ch}
 @media (max-width:900px){.regions{grid-template-columns:1fr 1fr}.bar{width:120px}}
 @media (max-width:520px){.regions,.bubble{grid-template-columns:1fr}}
@@ -116,7 +126,7 @@ tbody tr:last-child td{border-bottom:0}
   </section>
 
   <section id="bracket" role="tabpanel" hidden>
-    <p class="lede">The 76-team field if the season ended today. Each conference's top-rated team takes the automatic bid; the 44 best remaining teams get at-large bids. The 12 lowest automatic qualifiers and the 12 lowest at-large teams meet in the opening round (shown as "A / B").</p>
+    <p class="lede">The 76-team field if the season ended today. Each conference's top-rated team takes the automatic bid; the 44 best remaining teams get at-large bids. The 12 lowest automatic qualifiers and the 12 lowest at-large teams meet in the opening round (shown as a pair).</p>
     <div class="regions" id="regions"></div>
     <div class="bubble">
       <div><h4>Last four in</h4><p id="last-in"></p></div>
@@ -131,6 +141,7 @@ tbody tr:last-child td{border-bottom:0}
   </section>
 </div>
 
+<script src="../colors.js"></script>
 <script src="data.js"></script>
 <script>
 const D = window.MODEL_DATA;
@@ -172,7 +183,7 @@ function table(el, cols, rows, q, c) {
     }
     el.innerHTML = "<thead><tr>" + cols.map(col =>
       `<th class="${col.cls || ""}" scope="col"><button data-k="${col.key}" ${col.key === key ? `data-dir="${dir > 0 ? "↑" : "↓"}"` : ""}>${col.label}</button></th>`
-    ).join("") + "</tr></thead><tbody>" + (data.length ? data.map(r => "<tr>" + cols.map(col =>
+    ).join("") + "</tr></thead><tbody>" + (data.length ? data.map(r => `<tr${teamColor(r.team) ? ` style="--tc:${teamColor(r.team)}"` : ""}>` + cols.map(col =>
       `<td class="${col.cls || ""}">${col.fmt ? col.fmt(r) : esc(r[col.key] ?? "")}</td>`).join("") + "</tr>").join("")
       : `<tr><td class="empty" colspan="${cols.length}">No teams match.</td></tr>`) + "</tbody>";
     el.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
@@ -189,7 +200,7 @@ function table(el, cols, rows, q, c) {
 const wl = r => { const [w, l] = r.record.split("-").map(Number); return w - l + w / 100; };
 table(document.querySelector('[data-table="rankings"]'), [
   { key: "rank", label: "Rank", cls: "rk" },
-  { key: "team", label: "Team", cls: "l team", fmt: r => esc(r.team) },
+  { key: "team", label: "Team", cls: "l team", fmt: r => teamLabel(r.team) },
   { key: "conf", label: "Conference", cls: "l" },
   { key: "record", label: "Record", sort: wl, desc: true },
   { key: "rating", label: "Rating", fmt: r => num(r.rating), desc: true },
@@ -197,7 +208,7 @@ table(document.querySelector('[data-table="rankings"]'), [
 ], D.rankings, document.getElementById("q-rank"), document.getElementById("c-rank"));
 
 table(document.querySelector('[data-table="odds"]'), [
-  { key: "team", label: "Team", cls: "l team", fmt: r => `${esc(r.team)} <span class="sub">${r.record}</span>` },
+  { key: "team", label: "Team", cls: "l team", fmt: r => `${teamLabel(r.team)} <span class="sub">${r.record}</span>` },
   { key: "conf", label: "Conference", cls: "l" },
   { key: "bar", label: "Chances", cls: "l", sort: r => r.make, desc: true,
     fmt: r => `<div class="bar" role="img" aria-label="${pct(r.make)} to make the tournament, ${pct(r.champ)} to win it"><i style="width:${r.make * 100}%"></i><b style="left:calc(${r.champ * 100}% - 1px)"></b></div>` },
@@ -216,7 +227,8 @@ document.getElementById("regions").innerHTML = D.bracket.map((reg, i) => {
   const games = [];
   for (let k = 0; k < 16; k += 2) {
     games.push(`<div class="game">${[reg[k], reg[k + 1]].map(e =>
-      `<div class="slot"><span class="seed">${e.seed}</span><span>${esc(e.team)}</span>${e.first_four ? `<span class="ff">opening round</span>` : ""}</div>`
+      `<div class="slot" style="--tc:${e.first_four ? "var(--line)" : (teamColor(e.team) || "transparent")}"><span class="seed">${e.seed}</span>${e.first_four
+        ? `<span class="ffpair">${e.team.split(" / ").map(teamLabel).join("")}</span>` : teamLabel(e.team)}${e.first_four ? `<span class="ff">opening round</span>` : ""}</div>`
     ).join("")}</div>`);
   }
   return `<div class="region"><h3>Region ${i + 1}${i === 0 ? ' <span class="sub">· top overall seed</span>' : ""}</h3>${games.join("")}</div>`;

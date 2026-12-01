@@ -68,6 +68,15 @@ tbody tr:last-child td{border-bottom:0}
 .slot .rec{margin-left:auto;color:var(--muted);font-size:.9rem}
 .tbd{color:var(--muted);font-style:italic}
 .note{color:var(--muted);font-size:.92rem;margin-top:14px;max-width:72ch}
+/* School colors */
+.tl{display:inline-flex;align-items:center;gap:10px}
+.badge{display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:30px;border-radius:50%;
+  font:700 .72rem/1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.02em;margin:2px}
+.badge-sm{font-size:.62rem;letter-spacing:0}
+.badge-none{background:var(--line)}
+tbody tr td:first-child{box-shadow:inset 5px 0 0 var(--tc,transparent)}
+.slot{border-left:5px solid var(--tc,transparent);align-items:center}
+.game{overflow:hidden}
 .about p{max-width:70ch}
 @media (max-width:760px){.bracket{grid-template-columns:1fr 1fr}.field{width:140px}}
 @media (max-width:460px){.bracket{grid-template-columns:1fr}}
@@ -122,6 +131,7 @@ tbody tr:last-child td{border-bottom:0}
   </section>
 </div>
 
+<script src="colors.js"></script>
 <script src="data.js"></script>
 <script>
 const D = window.MODEL_DATA;
@@ -161,7 +171,7 @@ function table(el, cols, rows) {
     }
     el.innerHTML = "<thead><tr>" + cols.map(c =>
       `<th class="${c.cls || ""}" scope="col"><button data-k="${c.key}" ${c.key === key ? `data-dir="${dir > 0 ? "↑" : "↓"}"` : ""}>${c.label}</button></th>`
-    ).join("") + "</tr></thead><tbody>" + data.map(r => "<tr>" + cols.map(c =>
+    ).join("") + "</tr></thead><tbody>" + data.map(r => `<tr${r.team && teamColor(r.team) ? ` style="--tc:${teamColor(r.team)}"` : ""}>` + cols.map(c =>
       `<td class="${c.cls || ""}">${c.fmt ? c.fmt(r) : r[c.key] ?? ""}</td>`).join("") + "</tr>").join("") + "</tbody>";
     el.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
       const k = b.dataset.k;
@@ -175,7 +185,7 @@ function table(el, cols, rows) {
 
 table(document.querySelector('[data-table="rankings"]'), [
   { key: "rank", label: "Rank", cls: "rk" },
-  { key: "team", label: "Team", cls: "l team" },
+  { key: "team", label: "Team", cls: "l team", fmt: r => teamLabel(r.team) },
   { key: "conf", label: "Conference", cls: "l" },
   { key: "record", label: "Record", sort: r => { const [w, l] = r.record.split("-").map(Number); return w - l; }, desc: true },
   { key: "rating", label: "Rating", fmt: r => num(r.rating), desc: true },
@@ -186,7 +196,7 @@ table(document.querySelector('[data-table="rankings"]'), [
 
 table(document.querySelector('[data-table="poll"]'), [
   { key: "rank", label: "Rank", cls: "rk" },
-  { key: "team", label: "Team", cls: "l team", fmt: r => r.team + (r.first ? ` <span class="sub">(${r.first})</span>` : "") },
+  { key: "team", label: "Team", cls: "l team", fmt: r => teamLabel(r.team) + (r.first ? ` <span class="sub">(${r.first})</span>` : "") },
   { key: "record", label: "Record" },
   { key: "points", label: "Points", desc: true },
   { key: "avg", label: "Avg ballot", fmt: r => r.avg.toFixed(1) },
@@ -199,7 +209,7 @@ document.getElementById("others").textContent = D.others.length
   : "";
 
 table(document.querySelector('[data-table="odds"]'), [
-  { key: "team", label: "Team", cls: "l team", fmt: r => `${r.team} <span class="sub">${r.record}</span>` },
+  { key: "team", label: "Team", cls: "l team", fmt: r => `${teamLabel(r.team)} <span class="sub">${r.record}</span>` },
   { key: "make", label: "Field", cls: "l", desc: true,
     fmt: r => `<div class="field" role="img" aria-label="${pct(r.make)} to make the playoff, ${pct(r.title)} to win the title"><i style="width:${r.make * 100}%"></i><b style="left:calc(${r.title * 100}% - 1px)"></b></div>` },
   { key: "make2", label: "Make it", sort: r => r.make, desc: true, fmt: r => pct(r.make) },
@@ -213,7 +223,7 @@ table(document.querySelector('[data-table="odds"]'), [
 
 // Bracket (if the season ended today)
 const S = Object.fromEntries(D.bracket.map(b => [b.seed, b]));
-const slot = s => S[s] ? `<div class="slot"><span class="seed">${s}</span><span>${S[s].team}</span><span class="rec">${S[s].record || (S[s].group === "G5" ? "Group of 6" : "")}</span></div>` : "";
+const slot = s => S[s] ? `<div class="slot" style="--tc:${teamColor(S[s].team) || "transparent"}"><span class="seed">${s}</span>${teamLabel(S[s].team)}<span class="rec">${S[s].record || (S[s].group === "G5" ? "Group of 6" : "")}</span></div>` : "";
 const tbd = t => `<div class="slot tbd"><span class="seed"></span><span>${t}</span></div>`;
 const g = (...rows) => `<div class="game">${rows.join("")}</div>`;
 const r1 = [[8, 9], [5, 12], [6, 11], [7, 10]];  // same order as the quarterfinals

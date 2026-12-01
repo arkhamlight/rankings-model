@@ -63,6 +63,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    from colors import write_colors
+    print(f"Wrote docs/colors.js ({write_colors()} teams' colors)")
     print()
     import subprocess
     import sys
