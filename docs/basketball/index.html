@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Basketball Power Rankings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6F1EA; --surface:#FFFFFF; --ink:#24180F; --muted:#6E5D4E; --line:#E2D6C8;
+  --court:#C2561B; --court-soft:#F6E1D2; --navy:#23395B; --stripe:#FBF7F2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#17110C; --surface:#201811; --ink:#F0E6DC; --muted:#AE9C8B; --line:#3A2C20;
+    --court:#EF8247; --court-soft:#3A2416; --navy:#9DB5DB; --stripe:#251C14;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 64px}
+.sports{display:flex;gap:6px;margin-bottom:22px}
+.sports a{font:600 .95rem "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;
+  color:var(--muted);padding:5px 12px;border:1px solid var(--line);border-radius:999px}
+.sports a[aria-current="page"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(2.1rem,5vw,3.2rem);
+  line-height:1;margin:0;letter-spacing:.01em}
+header p{margin:.5rem 0 0;color:var(--muted)}
+nav.tabs{display:flex;gap:4px;margin:26px 0 18px;border-bottom:2px solid var(--line);overflow-x:auto}
+nav.tabs button{font:600 1.05rem "Barlow Condensed",sans-serif;letter-spacing:.02em;background:none;border:0;color:var(--muted);
+  padding:10px 14px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+nav.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--court)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+section[hidden]{display:none}
+.lede{color:var(--muted);max-width:70ch;margin:0 0 14px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.filters input,.filters select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-height:40px}
+.filters input{flex:1 1 200px;max-width:320px}
+.scroll{overflow:auto;max-height:78vh;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:7px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{font:600 .95rem "Barlow Condensed",sans-serif;color:var(--muted);position:sticky;top:0;background:var(--surface);z-index:1}
+th button{all:unset;cursor:pointer}
+th button[data-dir]::after{content:attr(data-dir);margin-left:4px;color:var(--court)}
+td.l,th.l{text-align:left}
+td.team{font-weight:600}
+td.rk{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:1.1rem;color:var(--muted)}
+tbody tr:nth-child(even){background:var(--stripe)}
+tbody tr:last-child td{border-bottom:0}
+.sub{color:var(--muted);font-weight:400}
+.empty{color:var(--muted);padding:18px;text-align:center}
+/* odds bar: make tournament (fill) with title chance marker */
+.bar{position:relative;width:180px;height:16px;border-radius:3px;overflow:hidden;background:var(--court-soft)}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--court)}
+.bar b{position:absolute;top:0;bottom:0;width:3px;background:var(--navy)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;margin:0 0 12px}
+.legend span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:6px;vertical-align:middle}
+.legend .k1::before{background:var(--court)} .legend .k2::before{background:var(--navy);width:3px}
+/* bracket */
+.regions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.region h3{font:700 1.15rem "Barlow Condensed",sans-serif;margin:0 0 8px}
+.game{background:var(--surface);border:1px solid var(--line);border-radius:6px;margin-bottom:8px}
+.slot{display:flex;gap:8px;align-items:baseline;padding:6px 10px;font-size:.95rem}
+.slot+.slot{border-top:1px solid var(--line)}
+.seed{font:700 1rem "Barlow Condensed",sans-serif;color:var(--court);min-width:1.4em}
+.ff{font-size:.82rem;color:var(--muted);margin-left:auto}
+.bubble{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:640px;margin-top:18px}
+.bubble div{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+.bubble h4{font:700 1.05rem "Barlow Condensed",sans-serif;margin:0 0 4px}
+.bubble p{margin:0;color:var(--muted)}
+.about p{max-width:70ch}
+@media (max-width:900px){.regions{grid-template-columns:1fr 1fr}.bar{width:120px}}
+@media (max-width:520px){.regions,.bubble{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="sports" aria-label="Sport">
+    <a href="../">Football</a>
+    <a href="./" aria-current="page">Basketball</a>
+  </nav>
+  <header>
+    <h1 id="title">College Basketball Power Rankings</h1>
+    <p id="sub"></p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" aria-selected="true" data-tab="rankings">Rankings</button>
+    <button role="tab" aria-selected="false" data-tab="odds">Tournament odds</button>
+    <button role="tab" aria-selected="false" data-tab="bracket">Bracket today</button>
+    <button role="tab" aria-selected="false" data-tab="about">How it works</button>
+  </nav>
+
+  <section id="rankings" role="tabpanel">
+    <p class="lede">All 365 Division I teams, rated only on this season's results. Click a column to sort.</p>
+    <div class="filters">
+      <input type="search" id="q-rank" placeholder="Find a team" aria-label="Find a team">
+      <select id="c-rank" aria-label="Conference"><option value="">All conferences</option></select>
+    </div>
+    <div class="scroll"><table data-table="rankings"></table></div>
+  </section>
+
+  <section id="odds" role="tabpanel" hidden>
+    <p class="lede" id="odds-lede"></p>
+    <div class="filters">
+      <input type="search" id="q-odds" placeholder="Find a team" aria-label="Find a team">
+      <select id="c-odds" aria-label="Conference"><option value="">All conferences</option></select>
+    </div>
+    <div class="legend"><span class="k1">Chance to make the tournament</span><span class="k2">Chance to win it all</span></div>
+    <div class="scroll"><table data-table="odds"></table></div>
+  </section>
+
+  <section id="bracket" role="tabpanel" hidden>
+    <p class="lede">The 76-team field if the season ended today. Each conference's top-rated team takes the automatic bid; the 44 best remaining teams get at-large bids. The 12 lowest automatic qualifiers and the 12 lowest at-large teams meet in the opening round (shown as "A / B").</p>
+    <div class="regions" id="regions"></div>
+    <div class="bubble">
+      <div><h4>Last four in</h4><p id="last-in"></p></div>
+      <div><h4>First four out</h4><p id="first-out"></p></div>
+    </div>
+  </section>
+
+  <section id="about" role="tabpanel" hidden class="about">
+    <p class="lede">No preseason rankings: ratings come only from games played.</p>
+    <p>A win is worth the opponent's strength and a loss costs the gap, plus a capped bonus for margin. Strength depends on conference: a team's strength is multiplied by its conference's multiplier. Narrow wins over weak teams lose credit, close losses to good teams earn some back, and anything short of a comfortable win over a non-Division I team is penalized. Recent weeks count more, and opponent strength is re-estimated four times so early ratings settle.</p>
+    <p>Tournament odds come from thousands of simulated seasons. Each run draws every conference champion (better teams win more often), lets ratings drift to stand in for the games still to play, picks and seeds the 76-team field, and plays every game.</p>
+  </section>
+</div>
+
+<script src="data.js"></script>
+<script>
+const D = window.MODEL_DATA;
+const pct = v => v == null ? "" : v >= 0.995 ? ">99%" : v > 0 && v < 0.005 ? "<1%" : v === 0 ? "–" : Math.round(v * 100) + "%";
+const num = (v, d = 3) => v == null ? "" : Number(v).toFixed(d);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+document.getElementById("sub").textContent =
+  `Through week ${D.meta.week} of the 2026–27 season · ${D.meta.games.toLocaleString()} games · updated ${D.meta.updated}`;
+document.getElementById("odds-lede").textContent =
+  `${D.meta.simulations.toLocaleString()} simulated seasons. Every team with a chance is listed; most likely champions first.`;
+
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function show(id) {
+  tabs.forEach(t => t.setAttribute("aria-selected", t.dataset.tab === id));
+  document.querySelectorAll('[role="tabpanel"]').forEach(p => p.hidden = p.id !== id);
+  history.replaceState(null, "", "#" + id);
+}
+tabs.forEach(t => t.addEventListener("click", () => show(t.dataset.tab)));
+if (tabs.some(t => t.dataset.tab === location.hash.slice(1))) show(location.hash.slice(1));
+
+const confs = [...new Set(D.rankings.map(r => r.conf))].sort();
+for (const id of ["c-rank", "c-odds"]) {
+  const sel = document.getElementById(id);
+  confs.forEach(c => sel.insertAdjacentHTML("beforeend", `<option>${esc(c)}</option>`));
+}
+
+function table(el, cols, rows, q, c) {
+  let key = null, dir = 1;
+  function render() {
+    const text = q.value.trim().toLowerCase(), conf = c.value;
+    let data = rows.filter(r => (!conf || r.conf === conf) && (!text || r.team.toLowerCase().includes(text)));
+    if (key) {
+      const col = cols.find(x => x.key === key), get = col.sort || (r => r[key]);
+      data = [...data].sort((a, b) => {
+        const x = get(a), y = get(b);
+        return (typeof x === "string" ? x.localeCompare(y) : (x ?? -1) - (y ?? -1)) * dir;
+      });
+    }
+    el.innerHTML = "<thead><tr>" + cols.map(col =>
+      `<th class="${col.cls || ""}" scope="col"><button data-k="${col.key}" ${col.key === key ? `data-dir="${dir > 0 ? "↑" : "↓"}"` : ""}>${col.label}</button></th>`
+    ).join("") + "</tr></thead><tbody>" + (data.length ? data.map(r => "<tr>" + cols.map(col =>
+      `<td class="${col.cls || ""}">${col.fmt ? col.fmt(r) : esc(r[col.key] ?? "")}</td>`).join("") + "</tr>").join("")
+      : `<tr><td class="empty" colspan="${cols.length}">No teams match.</td></tr>`) + "</tbody>";
+    el.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.k, col = cols.find(x => x.key === k);
+      if (key === k) dir = -dir; else { key = k; dir = col.desc ? -1 : 1; }
+      render();
+    }));
+  }
+  q.addEventListener("input", render);
+  c.addEventListener("change", render);
+  render();
+}
+
+const wl = r => { const [w, l] = r.record.split("-").map(Number); return w - l + w / 100; };
+table(document.querySelector('[data-table="rankings"]'), [
+  { key: "rank", label: "Rank", cls: "rk" },
+  { key: "team", label: "Team", cls: "l team", fmt: r => esc(r.team) },
+  { key: "conf", label: "Conference", cls: "l" },
+  { key: "record", label: "Record", sort: wl, desc: true },
+  { key: "rating", label: "Rating", fmt: r => num(r.rating), desc: true },
+  { key: "sos", label: "Schedule strength", fmt: r => num(r.sos), desc: true },
+], D.rankings, document.getElementById("q-rank"), document.getElementById("c-rank"));
+
+table(document.querySelector('[data-table="odds"]'), [
+  { key: "team", label: "Team", cls: "l team", fmt: r => `${esc(r.team)} <span class="sub">${r.record}</span>` },
+  { key: "conf", label: "Conference", cls: "l" },
+  { key: "bar", label: "Chances", cls: "l", sort: r => r.make, desc: true,
+    fmt: r => `<div class="bar" role="img" aria-label="${pct(r.make)} to make the tournament, ${pct(r.champ)} to win it"><i style="width:${r.make * 100}%"></i><b style="left:calc(${r.champ * 100}% - 1px)"></b></div>` },
+  { key: "make", label: "Make it", desc: true, fmt: r => pct(r.make) },
+  { key: "auto", label: "Auto bid", desc: true, fmt: r => pct(r.auto) },
+  { key: "avg_seed", label: "Avg seed", fmt: r => r.avg_seed == null ? "" : r.avg_seed.toFixed(1) },
+  { key: "r32", label: "Rd of 32", desc: true, fmt: r => pct(r.r32) },
+  { key: "s16", label: "Sweet 16", desc: true, fmt: r => pct(r.s16) },
+  { key: "e8", label: "Elite 8", desc: true, fmt: r => pct(r.e8) },
+  { key: "f4", label: "Final Four", desc: true, fmt: r => pct(r.f4) },
+  { key: "final", label: "Title game", desc: true, fmt: r => pct(r.final) },
+  { key: "champ", label: "Champion", desc: true, fmt: r => `<strong>${pct(r.champ)}</strong>` },
+], D.odds, document.getElementById("q-odds"), document.getElementById("c-odds"));
+
+document.getElementById("regions").innerHTML = D.bracket.map((reg, i) => {
+  const games = [];
+  for (let k = 0; k < 16; k += 2) {
+    games.push(`<div class="game">${[reg[k], reg[k + 1]].map(e =>
+      `<div class="slot"><span class="seed">${e.seed}</span><span>${esc(e.team)}</span>${e.first_four ? `<span class="ff">opening round</span>` : ""}</div>`
+    ).join("")}</div>`);
+  }
+  return `<div class="region"><h3>Region ${i + 1}${i === 0 ? ' <span class="sub">· top overall seed</span>' : ""}</h3>${games.join("")}</div>`;
+}).join("");
+document.getElementById("last-in").textContent = D.last_in.join(", ");
+document.getElementById("first-out").textContent = D.first_out.join(", ");
+</script>
+</body>
+</html>
